@@ -42,7 +42,7 @@ CANDIDATO   {LETRA_DIG_HIFEN_USCORE}+
 %%
 
 "#"[^\n\r]*               { /* ignora comentario */ }
-\r\n                      { yylineno++; }
+\r\n                      { /* yylineno ja conta o \n */ }
 \n                        { /* yylineno auto */ }
 [ \t]+                    { /* ignora espacos/tabs */ }
 
@@ -81,7 +81,7 @@ REPETIR                   { emitir(CAT_PALAVRA_RESERVADA, yytext); }
 
 .                         { erro_lexico(yytext); }
 
-<<EOF>>                   { /* fim de ficheiro */ }
+<<EOF>>                   { yyterminate(); }
 
 %%
 

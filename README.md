@@ -9,7 +9,7 @@ O lexer identifica tokens e erros lexicais, mas **não valida sintaxe** nem exec
 ## Estrutura do projeto
 
 ```
-TP1_num1_num2_num3/
+GreenScript/
 ├── src/            # código-fonte FLEX e módulos auxiliares
 ├── testes/         # ficheiros de entrada e resultados esperados
 ├── README.md       # este ficheiro
@@ -18,8 +18,8 @@ TP1_num1_num2_num3/
 
 ## Ferramentas utilizadas
 
-- **FLEX** (versão: _preencher_)
-- **GCC** (versão: _preencher_)
+- **FLEX** (versão: 2.6.4)
+- **GCC** (versão: 13.2.0)
 - **Make** (opcional)
 
 ## Compilação e execução
@@ -30,7 +30,7 @@ flex -o src/lexer.c src/lexer.l
 gcc -o greenscript src/lexer.c
 
 # Executar (caminho do ficheiro como argumento)
-./greenscript testes/teste_valido_01.gs
+./greenscript testes/01_comandos_simples.gs
 ```
 
 Saída esperada por token: `linha CATEGORIA lexema`, e no final:
@@ -91,7 +91,7 @@ Tokens: N | Erros lexicais: M
   8. ficheiro vazio → 0 tokens, 0 erros.
 - Produzir os **resultados esperados** de cada teste.
 - **Validar** o lexer do Elemento 2 contra os resultados esperados e reportar bugs.
-- Montar o **ZIP final** (`TP1_num1_num2_num3.zip`) com a estrutura pedida.
+- Montar o **ZIP final** (`TP1_2025158923_2025161684_2025169999.zip`) com a estrutura pedida.
 - Finalizar o **relatório PDF** (máx. 4 páginas) e preparar a **demonstração** (~15 min).
 
 **Entregáveis:** `testes/` + ZIP final + relatório completo + demo.
@@ -103,4 +103,14 @@ Tokens: N | Erros lexicais: M
 - O **Elemento 2** pode começar assim que o Elemento 1 tiver as regex definidas.
 - O **Elemento 3** começa cedo (escrita dos testes) e depois valida o lexer.
 - **Todos** devem compreender as três partes (discussão na demonstração).
+
+---
+
+## Estudantes
+
+| Nome | Número |
+|------|--------|
+| Francisco Costa | al2025158923 |
+| Duarte Rocha | al2025161684 |
+| Dalila Pinto | 2025169999 |
 

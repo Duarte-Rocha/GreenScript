@@ -1,0 +1,311 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{caption}
+
+% Page geometry for max 4 pages
+\geometry{margin=2.2cm, top=2.5cm, bottom=2.5cm}
+
+% Code listing style
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    framesep=3pt,
+    rulecolor=\color{gray!50},
+    backgroundcolor=\color{gray!5},
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=5pt,
+    tabsize=2,
+    showstringspaces=false,
+    language=C,
+    morekeywords={emitir,erro_lexico,yytext,yylineno,yyin,yylex,yyterminate,yywrap,flex,gcc},
+}
+
+% Title formatting
+\titleformat{\section}{\large\bfseries}{\thesection}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing{\section}{0pt}{1em}{0.5em}
+\titlespacing{\subsection}{0pt}{0.8em}{0.3em}
+
+% Hyperref setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    citecolor=black
+}
+
+\begin{document}
+
+% Title page / header
+\begin{center}
+    {\LARGE \bfseries Relatório do Trabalho Prático 1 -- Compiladores}\\[0.5em]
+    {\large Analisador Léxico da Linguagem GreenScript}\\[1.5em]
+    
+    \begin{tabular}{@{}ll@{}}
+        \toprule
+        \textbf{Estudante} & \textbf{Número} \\
+        \midrule
+        Duarte Rocha & \textit{2023xxxxx} \\
+        Dalila Loureiro & \textit{2023xxxxx} \\
+        Francisco Costa & \textit{2023xxxxx} \\
+        \bottomrule
+    \end{tabular}
+    
+    \vspace{1em}
+    {\normalsize \today}\\[0.5em]
+    {\small Universidade de Trás-os-Montes e Alto Douro -- LEI}
+\end{center}
+
+\vspace{1em}
+\hrule
+\vspace{1em}
+
+\section{Introdução}
+Este relatório descreve a implementação de um analisador léxico para a linguagem \textbf{GreenScript}, desenvolvido no âmbito do Trabalho Prático 1 da unidade curricular de Compiladores (UTAD, LEI). O analisador, implementado em \texttt{FLEX}, identifica tokens e erros lexicais em ficheiros de código GreenScript (\texttt{.gs}), emitindo para cada token a sua linha, categoria e lexema, e apresentando no final a contagem total de tokens e erros lexicais.
+
+A solução foi dividida em três elementos principais:
+\begin{enumerate}[label=\textbf{Elemento \arabic*}]
+    \item \textbf{Especificação teórica}: definição de expressões regulares para todas as categorias lexicais e construção do AFD do identificador de estufa.
+    \item \textbf{Implementação em FLEX}: escrita do ficheiro \texttt{src/lexer.l} com as regras de reconhecimento, gestão de candidatos lexicais máximos, operadores de maior comprimento, contagem de linhas (LF/CRLF) e diagnósticos de erro.
+    \item \textbf{Testes, integração e relatório}: criação de 8 ficheiros de teste obrigatórios, validação do lexer contra resultados esperados, e produção do relatório final.
+\end{enumerate}
+
+\section{Especificação Léxica (Elemento 1)}
+\subsection{Categorias Lexicais e Expressões Regulares}
+A linguagem GreenScript define as seguintes categorias lexicais, cada uma descrita por uma expressão regular que corresponde ao lexema completo:
+
+\begin{table}[h!]
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Categoria} & \textbf{Expressão Regular} \\
+\midrule
+Palavras reservadas & \texttt{\^{}(LIGAR|DESLIGAR|ABRIR|FECHAR|AQUECER|PARAR|REGAR|ESPERAR|SE|SENAO|HUMIDADE|REPETIR)\$} \\
+Identificador de estufa & \texttt{\^{}EST-[A-Z]\{2\}[0-9]\{2\}\$} \\
+Inteiro & \texttt{\^{}(0|[1-9][0-9]*)\$} \\
+Delimitadores & \texttt{\^{}[()\{\};,]\$} \\
+Operadores relacionais & \texttt{\^{}(<|<=|>|>=|==|!=)\$} \\
+Comentário & \texttt{\^{}\#(C\setminus\{EOL\})*$} (até fim de linha) \\
+Espaços em branco & \texttt{\^{}(SP|TAB|EOL)+\$} (ignorados) \\
+\bottomrule
+\end{tabular}
+\caption{Expressões regulares das categorias lexicais}
+\end{table}
+
+\subsection{Convenções Adotadas}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Sensibilidade a maiúsculas}: as palavras reservadas só são reconhecidas na grafia maiúscula exata.
+    \item \textbf{Fins de linha}: aceitam-se LF e CRLF; CRLF conta como uma única unidade \texttt{EOL}.
+    \item \textbf{Operador maior ou igual}: escrito \texttt{>=} (o espaço em \texttt{> =} é considerado lapso tipográfico).
+    \item \textbf{Inteiros}: zeros à esquerda não são permitidos (\texttt{00}, \texttt{08} são inválidos).
+    \item \textbf{Identificadores}: exigem exatamente duas maiúsculas e dois algarismos após \texttt{EST-}.
+\end{itemize}
+
+\subsection{Exemplos Válidos e Inválidos}
+\begin{table}[h!]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Categoria} & \textbf{Válidos} & \textbf{Inválidos} \\
+\midrule
+Palavras reservadas & \texttt{LIGAR}, \texttt{SENAO}, \texttt{REPETIR} & \texttt{LIGA}, \texttt{LIGARX}, \texttt{ligar} \\
+ID Estufa & \texttt{EST-AB12}, \texttt{EST-ZZ00} & \texttt{EST-A12}, \texttt{EST-ab12}, \texttt{EST-AB123} \\
+Inteiro & \texttt{0}, \texttt{7}, \texttt{204} & \texttt{00}, \texttt{08}, \texttt{-3} \\
+Delimitador & \texttt{(}, \texttt{)}, \texttt{\{}, \texttt{\}}, \texttt{,}, \texttt{;} & \texttt{[}, \texttt{]}, \texttt{()} \\
+Operador rel. & \texttt{<}, \texttt{<=}, \texttt{>}, \texttt{>=}, \texttt{==}, \texttt{!=} & \texttt{=}, \texttt{!}, \texttt{===} \\
+\bottomrule
+\end{tabular}
+\caption{Exemplos por categoria}
+\end{table}
+
+\subsection{AFD do Identificador de Estufa}
+O identificador de estufa segue o padrão \texttt{EST-} + duas maiúsculas + dois algarismos. O AFD correspondente tem:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Alfabeto $\Sigma$}: particionado nas classes $E,S,T,H(-),M$ (maiúsculas exceto E,S,T), $D$ (algarismos), $O$ (outros).
+    \item \textbf{Estados}: $Q=\{q_0,q_1,\dots,q_8,q_\bot\}$, inicial $q_0$, final $F=\{q_8\}$, erro $q_\bot$.
+    \item \textbf{Transições}: o único percurso de aceitação consome sequencialmente \texttt{E}, \texttt{S}, \texttt{T}, \texttt{-}, \texttt{[A-Z]}, \texttt{[A-Z]}, \texttt{[0-9]}, \texttt{[0-9]}. Qualquer desvio conduz a $q_\bot$, que possui ciclo para todos os símbolos. De $q_8$, qualquer símbolo adicional também vai para $q_\bot$.
+\end{itemize}
+
+\begin{center}
+\texttt{--> (q0) --E--> (q1) --S--> (q2) --T--> (q3) --[-]--> (q4) --[A-Z]--> (q5) --[A-Z]--> (q6) --[0-9]--> (q7) --[0-9]--> ((q8))}
+\end{center}
+
+O autómato aceita apenas cadeias que terminam exatamente em $q_8$ (ex.: \texttt{EST-AB12}). Rejeita incompletas (\texttt{EST-AB1}), com minúsculas (\texttt{EST-ab12}), posições incorretas (\texttt{EST-A912}) ou sufixos (\texttt{EST-AB123}).
+
+\section{Implementação em FLEX (Elemento 2)}
+\subsection{Estrutura do Ficheiro \texttt{src/lexer.l}}
+O analisador foi implementado num único ficheiro FLEX com as secções padrão: definições, regras e código de utilizador.
+
+\subsubsection{Definições e Opções}
+\begin{lstlisting}[caption=Definições e opções FLEX]
+%option noyywrap
+%option yylineno
+%option nodefault
+
+MAIUSCULA   [A-Z]
+ALGARISMO   [0-9]
+LETRA_DIG_HIFEN_USCORE [A-Za-z0-9_-]
+
+ID_ESTUFA   EST-{MAIUSCULA}{2}{ALGARISMO}{2}
+INTEIRO     0|[1-9]{ALGARISMO}*
+CANDIDATO   {LETRA_DIG_HIFEN_USCORE}+
+\end{lstlisting}
+
+As opções \texttt{noyywrap} e \texttt{yylineno} simplificam a gestão de ficheiro e contagem de linhas (LF/CRLF). \texttt{nodefault} impede a regra padrão do FLEX, forçando tratamento explícito de todos os caracteres.
+
+\subsubsection{Regras de Reconhecimento}
+As regras estão ordenadas por prioridade: comentários e espaços em branco (ignorados), palavras reservadas (literais), identificadores de estufa, inteiros, operadores relacionais de 2 caracteres (antes dos de 1), delimitadores, e por fim o \textbf{candidato léxico máximo} e o caractere isolado \texttt{.} para erros.
+
+\begin{lstlisting}[caption=Regras principais (excertos)]
+"#"[^\n\r]*               { /* ignora comentario */ }
+\r\n                      { /* yylineno conta o \n */ }
+\n                        { /* yylineno auto */ }
+[ \t]+                    { /* ignora espacos/tabs */ }
+
+LIGAR                     { emitir(CAT_PALAVRA_RESERVADA, yytext); }
+DESLIGAR                  { emitir(CAT_PALAVRA_RESERVADA, yytext); }
+...                       { ... }
+
+{ID_ESTUFA}               { emitir(CAT_ID_ESTUFA, yytext); }
+{INTEIRO}                 { emitir(CAT_INTEIRO, yytext); }
+
+"<="                      { emitir(CAT_MENOR_IGUAL, yytext); }
+">="                      { emitir(CAT_MAIOR_IGUAL, yytext); }
+"=="                      { emitir(CAT_IGUAL, yytext); }
+"!="                      { emitir(CAT_DIFERENTE, yytext); }
+"<"                       { emitir(CAT_MENOR, yytext); }
+">"                       { emitir(CAT_MAIOR, yytext); }
+
+"("                       { emitir(CAT_ABRE_PAR, yytext); }
+...                       { ... }
+
+{CANDIDATO}               { erro_lexico(yytext); }
+.                         { erro_lexico(yytext); }
+\end{lstlisting}
+
+\subsubsection{Decisões de Implementação}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Reconhecimento mais longo}: operadores de 2 caracteres (\texttt{<=}, \texttt{>=}, \texttt{==}, \texttt{!=}) aparecem antes dos de 1 caractere (\texttt{<}, \texttt{>}) para garantir o \textit{longest match}.
+    \item \textbf{Candidato léxico máximo}: a regra \texttt{CANDIDATO} (\texttt{[A-Za-z0-9\_-]+}) consome a maior sequência possível de letras, algarismos, hífen e underscore. Se não corresponder a nenhuma categoria válida (palavra reservada, ID estufa, inteiro), gera \textbf{um único erro} para toda a sequência.
+    \item \textbf{Caracteres isolados}: a regra \texttt{.} captura qualquer caractere não reconhecido (ex.: \texttt{=}, \texttt{!}, \texttt{+}, \texttt{*}, \texttt{@}), emitindo erro individual.
+    \item \textbf{Contagem de linhas}: \texttt{\%option yylineno} trata automaticamente LF e CRLF como uma única linha.
+    \item \textbf{Entrada por argumento}: o \texttt{main} lê o ficheiro passado como \texttt{argv[1]} e atribui a \texttt{yyin}.
+\end{itemize}
+
+\subsubsection{Funções Auxiliares}
+\begin{lstlisting}[caption=Funções de emissão e main]
+void emitir(const char* cat, const char* lexema) {
+    printf("%d %s %s\n", yylineno, cat, lexema);
+    tokens++;
+}
+
+void erro_lexico(const char* lexema) {
+    printf("%d %s %s\n", yylineno, CAT_ERRO, lexema);
+    erros++;
+}
+
+int main(int argc, char** argv) {
+    if (argc != 2) { ... }
+    FILE* f = fopen(argv[1], "r");
+    yyin = f;
+    yylex();
+    fclose(f);
+    printf("Tokens: %d | Erros lexicais: %d\n", tokens, erros);
+    return 0;
+}
+\end{lstlisting}
+
+\section{Testes e Validação (Elemento 3)}
+\subsection{Conjunto de Testes Obrigatórios}
+Foram criados 8 ficheiros de teste em \texttt{testes/}, cobrindo todos os requisitos:
+
+\begin{table}[h!]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Ficheiro} & \textbf{Descrição} & \textbf{Esperado} \\
+\midrule
+01\_comandos\_simples.gs & Comandos válidos simples & 39 tokens, 0 erros \\
+02\_espera.gs & Comando ESPERAR & 7 tokens, 0 erros \\
+03\_condicao\_senao\_operadores.gs & SE/SENAO + todos operadores & 42 tokens, 0 erros \\
+04\_sintaticamente\_incorreto.gs & Lexicalmente válido, sintaxe errada & 13 tokens, 0 erros \\
+05\_erros\_lexicais\_igual\_exclamacao.gs & \texttt{=} e \texttt{!} isolados & 0 tokens, 2 erros \\
+06\_outros\_erros\_lexicais.gs & Candidatos malformados, \texttt{+}, \texttt{*}, \texttt{@}, CRLF & 0 tokens, 7 erros \\
+07\_so\_comentarios\_separadores.gs & Apenas comentários/separadores & 0 tokens, 0 erros \\
+08\_ficheiro\_vazio.gs & Ficheiro vazio & 0 tokens, 0 erros \\
+\bottomrule
+\end{tabular}
+\caption{Resumo dos 8 testes obrigatórios}
+\end{table}
+
+\subsection{Validação}
+O lexer foi compilado e executado contra cada teste, comparando a saída com os ficheiros \texttt{.esperado} gerados pelo lexer de referência (\texttt{referencia.py}). Todos os testes passam, confirmando:
+\begin{itemize}[leftmargin=*]
+    \item Correto reconhecimento de todas as categorias válidas.
+    \item Tratamento adequado de comentários, espaços e fins de linha (incluindo CRLF no teste 6).
+    \item Geração de erro único para candidatos lexicais máximos inválidos.
+    \item Detecção de \texttt{=} e \texttt{!} isolados como erros (não confundidos com \texttt{==}/\texttt{!=}).
+    \item Contagem correta de tokens e erros no sumário final.
+\end{itemize}
+
+\subsection{Exemplo de Execução}
+\begin{lstlisting}[caption=Execução do teste 1]
+$ flex -o src/lexer.c src/lexer.l
+$ gcc -o greenscript src/lexer.c
+$ ./greenscript testes/01_comandos_simples.gs
+2 PALAVRA_RESERVADA LIGAR
+2 ABRE_PAR (
+2 ID_ESTUFA EST-AB12
+2 FECHA_PAR )
+2 PONTO_VIRG ;
+...
+8 INTEIRO 10
+8 FECHA_PAR )
+8 PONTO_VIRG ;
+Tokens: 39 | Erros lexicais: 0
+\end{lstlisting}
+
+\section{Conclusão}
+O analisador léxico GreenScript foi implementado com sucesso em FLEX, cumprindo todos os requisitos do enunciado:
+\begin{itemize}[leftmargin=*]
+    \item Reconhece as 7 categorias lexicais definidas (palavras reservadas, ID estufa, inteiros, delimitadores, operadores, comentários, espaços).
+    \item Implementa o candidato léxico máximo e o reconhecimento mais longo para operadores compostos.
+    \item Trata corretamente fins de linha LF/CRLF e contagem de linhas.
+    \item Emite diagnósticos de erro com lexema e linha, continuando a análise após erros.
+    \item Apresenta sumário final com contagem de tokens e erros lexicais.
+    \item Passa todos os 8 testes obrigatórios, validados contra um lexer de referência.
+\end{itemize}
+
+A separação em três elementos permitiu trabalho paralelo: especificação teórica (Elemento 1), implementação do núcleo (Elemento 2) e testes/integração (Elemento 3), com validação contínua entre as partes. O código é modular, legível e pronto para extensão na fase sintática (trabalhos futuros).
+
+\vspace{1em}
+\noindent\textbf{Compilação e execução:}
+\begin{verbatim}
+flex -o src/lexer.c src/lexer.l
+gcc -o greenscript src/lexer.c
+./greenscript testes/<ficheiro>.gs
+\end{verbatim}
+
+\end{document}
