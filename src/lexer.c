@@ -544,27 +544,10 @@ char *yytext;
 int tokens = 0;
 int erros  = 0;
 
-#define CAT_PALAVRA_RESERVADA "PALAVRA_RESERVADA"
-#define CAT_ID_ESTUFA         "ID_ESTUFA"
-#define CAT_INTEIRO           "INTEIRO"
-#define CAT_ABRE_PAR          "ABRE_PAR"
-#define CAT_FECHA_PAR         "FECHA_PAR"
-#define CAT_ABRE_CHAVETA      "ABRE_CHAVETA"
-#define CAT_FECHA_CHAVETA     "FECHA_CHAVETA"
-#define CAT_VIRGULA           "VIRGULA"
-#define CAT_PONTO_VIRG        "PONTO_VIRG"
-#define CAT_MENOR             "MENOR"
-#define CAT_MENOR_IGUAL       "MENOR_IGUAL"
-#define CAT_MAIOR             "MAIOR"
-#define CAT_MAIOR_IGUAL       "MAIOR_IGUAL"
-#define CAT_IGUAL             "IGUAL"
-#define CAT_DIFERENTE         "DIFERENTE"
-#define CAT_ERRO              "ERRO_LEXICO"
-
 void emitir(const char* cat, const char* lexema);
 void erro_lexico(const char* lexema);
-#line 567 "src/lexer.c"
-#line 568 "src/lexer.c"
+#line 550 "src/lexer.c"
+#line 551 "src/lexer.c"
 
 #define INITIAL 0
 
@@ -781,10 +764,10 @@ YY_DECL
 		}
 
 	{
-#line 42 "src/lexer.l"
+#line 25 "src/lexer.l"
 
 
-#line 788 "src/lexer.c"
+#line 771 "src/lexer.c"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -853,176 +836,176 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 44 "src/lexer.l"
+#line 27 "src/lexer.l"
 { /* ignora comentario */ }
 	YY_BREAK
 case 2:
 /* rule 2 can match eol */
 YY_RULE_SETUP
-#line 45 "src/lexer.l"
-{ yylineno++; }
+#line 28 "src/lexer.l"
+{ /* yylineno ja conta o \n */ }
 	YY_BREAK
 case 3:
 /* rule 3 can match eol */
 YY_RULE_SETUP
-#line 46 "src/lexer.l"
+#line 29 "src/lexer.l"
 { /* yylineno auto */ }
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 47 "src/lexer.l"
+#line 30 "src/lexer.l"
 { /* ignora espacos/tabs */ }
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 49 "src/lexer.l"
-{ emitir(CAT_PALAVRA_RESERVADA, yytext); }
+#line 32 "src/lexer.l"
+{ emitir("PALAVRA_RESERVADA", yytext); }
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 50 "src/lexer.l"
-{ emitir(CAT_PALAVRA_RESERVADA, yytext); }
+#line 33 "src/lexer.l"
+{ emitir("PALAVRA_RESERVADA", yytext); }
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 51 "src/lexer.l"
-{ emitir(CAT_PALAVRA_RESERVADA, yytext); }
+#line 34 "src/lexer.l"
+{ emitir("PALAVRA_RESERVADA", yytext); }
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 52 "src/lexer.l"
-{ emitir(CAT_PALAVRA_RESERVADA, yytext); }
+#line 35 "src/lexer.l"
+{ emitir("PALAVRA_RESERVADA", yytext); }
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 53 "src/lexer.l"
-{ emitir(CAT_PALAVRA_RESERVADA, yytext); }
+#line 36 "src/lexer.l"
+{ emitir("PALAVRA_RESERVADA", yytext); }
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 54 "src/lexer.l"
-{ emitir(CAT_PALAVRA_RESERVADA, yytext); }
+#line 37 "src/lexer.l"
+{ emitir("PALAVRA_RESERVADA", yytext); }
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 55 "src/lexer.l"
-{ emitir(CAT_PALAVRA_RESERVADA, yytext); }
+#line 38 "src/lexer.l"
+{ emitir("PALAVRA_RESERVADA", yytext); }
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 56 "src/lexer.l"
-{ emitir(CAT_PALAVRA_RESERVADA, yytext); }
+#line 39 "src/lexer.l"
+{ emitir("PALAVRA_RESERVADA", yytext); }
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 57 "src/lexer.l"
-{ emitir(CAT_PALAVRA_RESERVADA, yytext); }
+#line 40 "src/lexer.l"
+{ emitir("PALAVRA_RESERVADA", yytext); }
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 58 "src/lexer.l"
-{ emitir(CAT_PALAVRA_RESERVADA, yytext); }
+#line 41 "src/lexer.l"
+{ emitir("PALAVRA_RESERVADA", yytext); }
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 59 "src/lexer.l"
-{ emitir(CAT_PALAVRA_RESERVADA, yytext); }
+#line 42 "src/lexer.l"
+{ emitir("PALAVRA_RESERVADA", yytext); }
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 60 "src/lexer.l"
-{ emitir(CAT_PALAVRA_RESERVADA, yytext); }
+#line 43 "src/lexer.l"
+{ emitir("PALAVRA_RESERVADA", yytext); }
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 62 "src/lexer.l"
-{ emitir(CAT_ID_ESTUFA, yytext); }
+#line 45 "src/lexer.l"
+{ emitir("ID_ESTUFA", yytext); }
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 64 "src/lexer.l"
-{ emitir(CAT_INTEIRO, yytext); }
+#line 47 "src/lexer.l"
+{ emitir("INTEIRO", yytext); }
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 66 "src/lexer.l"
-{ emitir(CAT_MENOR_IGUAL, yytext); }
+#line 49 "src/lexer.l"
+{ emitir("MENOR_IGUAL", yytext); }
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 67 "src/lexer.l"
-{ emitir(CAT_MAIOR_IGUAL, yytext); }
+#line 50 "src/lexer.l"
+{ emitir("MAIOR_IGUAL", yytext); }
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 68 "src/lexer.l"
-{ emitir(CAT_IGUAL, yytext); }
+#line 51 "src/lexer.l"
+{ emitir("IGUAL", yytext); }
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 69 "src/lexer.l"
-{ emitir(CAT_DIFERENTE, yytext); }
+#line 52 "src/lexer.l"
+{ emitir("DIFERENTE", yytext); }
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 70 "src/lexer.l"
-{ emitir(CAT_MENOR, yytext); }
+#line 53 "src/lexer.l"
+{ emitir("MENOR", yytext); }
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 71 "src/lexer.l"
-{ emitir(CAT_MAIOR, yytext); }
+#line 54 "src/lexer.l"
+{ emitir("MAIOR", yytext); }
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 73 "src/lexer.l"
-{ emitir(CAT_ABRE_PAR, yytext); }
+#line 56 "src/lexer.l"
+{ emitir("ABRE_PAR", yytext); }
 	YY_BREAK
 case 26:
 YY_RULE_SETUP
-#line 74 "src/lexer.l"
-{ emitir(CAT_FECHA_PAR, yytext); }
+#line 57 "src/lexer.l"
+{ emitir("FECHA_PAR", yytext); }
 	YY_BREAK
 case 27:
 YY_RULE_SETUP
-#line 75 "src/lexer.l"
-{ emitir(CAT_ABRE_CHAVETA, yytext); }
+#line 58 "src/lexer.l"
+{ emitir("ABRE_CHAVETA", yytext); }
 	YY_BREAK
 case 28:
 YY_RULE_SETUP
-#line 76 "src/lexer.l"
-{ emitir(CAT_FECHA_CHAVETA, yytext); }
+#line 59 "src/lexer.l"
+{ emitir("FECHA_CHAVETA", yytext); }
 	YY_BREAK
 case 29:
 YY_RULE_SETUP
-#line 77 "src/lexer.l"
-{ emitir(CAT_VIRGULA, yytext); }
+#line 60 "src/lexer.l"
+{ emitir("VIRGULA", yytext); }
 	YY_BREAK
 case 30:
 YY_RULE_SETUP
-#line 78 "src/lexer.l"
-{ emitir(CAT_PONTO_VIRG, yytext); }
+#line 61 "src/lexer.l"
+{ emitir("PONTO_VIRG", yytext); }
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 80 "src/lexer.l"
+#line 63 "src/lexer.l"
 { erro_lexico(yytext); }
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 82 "src/lexer.l"
+#line 65 "src/lexer.l"
 { erro_lexico(yytext); }
 	YY_BREAK
 case YY_STATE_EOF(INITIAL):
-#line 84 "src/lexer.l"
-{ /* fim de ficheiro */ }
+#line 67 "src/lexer.l"
+{ yyterminate(); }
 	YY_BREAK
 case 33:
 YY_RULE_SETUP
-#line 86 "src/lexer.l"
+#line 69 "src/lexer.l"
 YY_FATAL_ERROR( "flex scanner jammed" );
 	YY_BREAK
-#line 1026 "src/lexer.c"
+#line 1009 "src/lexer.c"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -2037,7 +2020,7 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 86 "src/lexer.l"
+#line 69 "src/lexer.l"
 
 
 void emitir(const char* cat, const char* lexema) {
@@ -2046,7 +2029,7 @@ void emitir(const char* cat, const char* lexema) {
 }
 
 void erro_lexico(const char* lexema) {
-    printf("%d %s %s\n", yylineno, CAT_ERRO, lexema);
+    printf("%d %s %s\n", yylineno, "ERRO_LEXICO", lexema);
     erros++;
 }
 

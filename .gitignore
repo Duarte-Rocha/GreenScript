@@ -1,0 +1,5 @@
+src/lexer.c
+greenscript
+greenscript.exe
+*.o
+a.out
