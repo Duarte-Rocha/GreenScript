@@ -42,7 +42,7 @@ O objetivo **não** inclui simulação, execução, avaliação de expressões, 
 - Especificar as **regras lexicais adaptadas**: novo `PROGRAMA`, `+ - *`, hífen como subtração fora de `EST-`, candidato `EST-`+`[A-Za-z0-9_]*`.
 - Redigir a secção teórica do relatório.
 
-**Entregáveis:** documento de especificação (ex.: `docs/gramatica-elemento2.md`) + texto do relatório.
+**Entregáveis:** documento de especificação (`docs/gramatica-elemento1.md`) + texto do relatório.
 
 ---
 
@@ -89,7 +89,7 @@ O objetivo **não** inclui simulação, execução, avaliação de expressões, 
 
 | Ficheiro | Ação | Elemento |
 |---|---|---|
-| `docs/gramatica-elemento2.md` | criar (especificação BNF/EBNF) | 1 |
+| `docs/gramatica-elemento1.md` | criar (especificação BNF/EBNF) | 1 |
 | `src/parser.y` | criar (gramática BISON) | 2 |
 | `src/lexer.l` | modificar (tokens + `+ - *` + hífen + integração) | 2 |
 | `src/main.c` | criar/modificar (leitura do ficheiro + `yyparse`) | 2 |
