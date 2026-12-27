@@ -2,95 +2,100 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "parser.tab.h"
 
-int tokens = 0;
-int erros  = 0;
+int lexical_error = 0;
 
-void emitir(const char* cat, const char* lexema);
-void erro_lexico(const char* lexema);
+static int estufa_valida(const char *lexema);
+static void reportar_erro_lexico(const char *lexema);
 %}
 
 %option noyywrap
 %option yylineno
 %option nodefault
+%option nounput
+%option noinput
 
-MAIUSCULA   [A-Z]
-ALGARISMO   [0-9]
-LETRA_DIG_HIFEN_USCORE [A-Za-z0-9_-]
-
-ID_ESTUFA   EST-{MAIUSCULA}{2}{ALGARISMO}{2}
-INTEIRO     0|[1-9]{ALGARISMO}*
-LEXEMA_DESCONHECIDO  {LETRA_DIG_HIFEN_USCORE}+
+DIGITO [0-9]
+LETRA [A-Za-z]
 
 %%
 
-"#"[^\n\r]*               { /* ignora comentario */ }
-\r\n                      { /* yylineno ja conta o \n */ }
-\n                        { /* yylineno auto */ }
-[ \t]+                    { /* ignora espacos/tabs */ }
+"#"[^\r\n]*             { /* comentario ate fim da linha */ }
+\r\n                    { /* fim de linha */ }
+\n                      { /* fim de linha */ }
+[ \t]+                  { /* separadores */ }
 
-LIGAR                     { emitir("PALAVRA_RESERVADA", yytext); }
-DESLIGAR                  { emitir("PALAVRA_RESERVADA", yytext); }
-ABRIR                     { emitir("PALAVRA_RESERVADA", yytext); }
-FECHAR                    { emitir("PALAVRA_RESERVADA", yytext); }
-AQUECER                   { emitir("PALAVRA_RESERVADA", yytext); }
-PARAR                     { emitir("PALAVRA_RESERVADA", yytext); }
-REGAR                     { emitir("PALAVRA_RESERVADA", yytext); }
-ESPERAR                   { emitir("PALAVRA_RESERVADA", yytext); }
-SE                        { emitir("PALAVRA_RESERVADA", yytext); }
-SENAO                     { emitir("PALAVRA_RESERVADA", yytext); }
-HUMIDADE                  { emitir("PALAVRA_RESERVADA", yytext); }
-REPETIR                   { emitir("PALAVRA_RESERVADA", yytext); }
+"PROGRAMA"              { return PROGRAMA; }
+"LIGAR"                 { return LIGAR; }
+"DESLIGAR"              { return DESLIGAR; }
+"ABRIR"                 { return ABRIR; }
+"FECHAR"                { return FECHAR; }
+"PARAR"                 { return PARAR; }
+"AQUECER"               { return AQUECER; }
+"REGAR"                 { return REGAR; }
+"ESPERAR"               { return ESPERAR; }
+"REPETIR"               { return REPETIR; }
+"SE"                    { return SE; }
+"SENAO"                 { return SENAO; }
+"HUMIDADE"              { return HUMIDADE; }
 
-{ID_ESTUFA}               { emitir("ID_ESTUFA", yytext); }
+"EST-"[A-Za-z0-9_]*     {
+    if (!estufa_valida(yytext)) {
+        reportar_erro_lexico(yytext);
+        return 0;
+    }
+    return ID_ESTUFA;
+}
 
-{INTEIRO}                 { emitir("INTEIRO", yytext); }
+0                       { return INTEIRO; }
+[1-9][0-9]*             { return INTEIRO; }
+[0-9]+                  { reportar_erro_lexico(yytext); return 0; }
 
-"<="                      { emitir("MENOR_IGUAL", yytext); }
-">="                      { emitir("MAIOR_IGUAL", yytext); }
-"=="                      { emitir("IGUAL", yytext); }
-"!="                      { emitir("DIFERENTE", yytext); }
-"<"                       { emitir("MENOR", yytext); }
-">"                       { emitir("MAIOR", yytext); }
+"<="                    { return MENOR_IGUAL; }
+">="                    { return MAIOR_IGUAL; }
+"=="                    { return IGUAL; }
+"!="                    { return DIFERENTE; }
+"<"                     { return MENOR; }
+">"                     { return MAIOR; }
+"+"                     { return MAIS; }
+"-"                     { return MENOS; }
+"*"                     { return VEZES; }
 
-"("                       { emitir("ABRE_PAR", yytext); }
-")"                       { emitir("FECHA_PAR", yytext); }
-"{"                       { emitir("ABRE_CHAVETA", yytext); }
-"}"                       { emitir("FECHA_CHAVETA", yytext); }
-","                       { emitir("VIRGULA", yytext); }
-";"                       { emitir("PONTO_VIRG", yytext); }
+"("                     { return ABRE_PAR; }
+")"                     { return FECHA_PAR; }
+"{"                     { return ABRE_CHAVETA; }
+"}"                     { return FECHA_CHAVETA; }
+","                     { return VIRGULA; }
+";"                     { return PONTO_VIRG; }
 
-{LEXEMA_DESCONHECIDO}               { erro_lexico(yytext); }
+[A-Za-z_][A-Za-z0-9_]*  { reportar_erro_lexico(yytext); return 0; }
+.                       { reportar_erro_lexico(yytext); return 0; }
 
-.                         { erro_lexico(yytext); }
-
-<<EOF>>                   { yyterminate(); }
+<<EOF>>                 { return 0; }
 
 %%
 
-void emitir(const char* cat, const char* lexema) {
-    printf("%d %s %s\n", yylineno, cat, lexema);
-    tokens++;
+static int estufa_valida(const char *lexema)
+{
+    size_t i;
+
+    if (strlen(lexema) != 8)
+        return 0;
+    if (lexema[0] != 'E' || lexema[1] != 'S' || lexema[2] != 'T' || lexema[3] != '-')
+        return 0;
+    if (!((lexema[4] >= 'A' && lexema[4] <= 'Z') &&
+          (lexema[5] >= 'A' && lexema[5] <= 'Z')))
+        return 0;
+    for (i = 6; i < 8; i++) {
+        if (lexema[i] < '0' || lexema[i] > '9')
+            return 0;
+    }
+    return 1;
 }
 
-void erro_lexico(const char* lexema) {
-    printf("%d %s %s\n", yylineno, "ERRO_LEXICO", lexema);
-    erros++;
-}
-
-int main(int argc, char** argv) {
-    if (argc != 2) {
-        fprintf(stderr, "Uso: %s <ficheiro.gs>\n", argv[0]);
-        return 1;
-    }
-    FILE* f = fopen(argv[1], "r");
-    if (!f) {
-        perror("Erro ao abrir ficheiro");
-        return 1;
-    }
-    yyin = f;
-    yylex();
-    fclose(f);
-    printf("Tokens: %d | Erros lexicais: %d\n", tokens, erros);
-    return 0;
+static void reportar_erro_lexico(const char *lexema)
+{
+    lexical_error = 1;
+    fprintf(stderr, "Erro lexical na linha %d: %s\n", yylineno, lexema);
 }
