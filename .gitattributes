@@ -1,0 +1,6 @@
+# Os testes e resultados esperados usam LF em todos os sistemas
+*.gs        text eol=lf
+*.esperado  text eol=lf
+*.sh        text eol=lf
+# Este teste usa CRLF de proposito (CRLF conta como uma so mudanca de linha)
+testes/02_expressoes_espera.gs  -text
