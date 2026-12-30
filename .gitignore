@@ -3,3 +3,6 @@ greenscript
 greenscript.exe
 *.o
 a.out
+src/lex.yy.c
+src/parser.tab.c
+src/parser.tab.h
