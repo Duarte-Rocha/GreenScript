@@ -14,7 +14,9 @@ GreenScript/
 ├── testes/         # ficheiros .gs, resultados .esperado e correr_testes.sh
 ├── docs/           # especificação da gramática (Elemento 1)
 ├── testes_tp1/     # testes do TP1 (só léxico), fora da entrega do TP2
+├── relatorio_tp1/  # relatório do TP1, fora da entrega do TP2
 ├── README.md       # este ficheiro
+├── relatorio.tex   # fonte LaTeX do relatório
 └── relatorio.pdf   # relatório (máx. 4 páginas)
 ```
 
@@ -78,6 +80,14 @@ sh testes/correr_testes.sh ./greenscript
 ```
 
 São 23 testes: 6 válidos, 4 com erros lexicais e 13 sintaticamente inválidos. A lista e o formato exato da saída estão em [`testes/LEIAME_testes.md`](testes/LEIAME_testes.md).
+
+## Relatório
+
+O `relatorio.pdf` é gerado a partir de `relatorio.tex`:
+
+```bash
+pdflatex relatorio.tex && pdflatex relatorio.tex
+```
 
 ## Divisão de tarefas por elemento
 
